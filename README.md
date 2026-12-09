@@ -2,6 +2,10 @@
 
 **Enterprise USDC Treasury & Batch Payouts UI** — a clean, modern React 19 + TypeScript + Vite + Tailwind CSS v4 dashboard that connects directly to the REST API exposed by [`evm-spring-boot-sample`](https://github.com/LMilfont/base-spring-boot-starter) (from the `base-spring-boot-starter` project).
 
+![Live treasury dashboard showing network health, wallet balances, and payout console](docs/images/etherlink-dashboard.png)
+
+![Batch USDC payout results with per-recipient transaction links](docs/images/etherlink-batch-result.png)
+
 It provides:
 
 - **Network & wallet health header** — polls `/actuator/health` and `/balance` to show network name, chain ID, RPC endpoint, latest block, signer address, and formatted ETH + USDC balances.
