@@ -5,6 +5,9 @@ export const NETWORKS: Record<number, { name: string; explorer: string; explorer
   84532: { name: 'Base Sepolia', explorer: 'https://sepolia.basescan.org', explorerName: 'BaseScan', color: '#5B8DEF' },
   42793: { name: 'Etherlink Mainnet', explorer: 'https://explorer.etherlink.com', explorerName: 'Etherlink Explorer', color: '#2DD4A8' },
   43114: { name: 'Avalanche C-Chain', explorer: 'https://snowtrace.io', explorerName: 'Snowtrace', color: '#E84142' },
+  42220: { name: 'Celo Mainnet', explorer: 'https://celoscan.io', explorerName: 'CeloScan', color: '#35D07F' },
+  11142220: { name: 'Celo Sepolia', explorer: 'https://sepolia.celoscan.io', explorerName: 'CeloScan', color: '#7AE0A8' },
+  127823: { name: 'Etherlink Shadownet', explorer: 'https://etherlink.com', explorerName: 'Etherlink Explorer', color: '#A7F3D0' },
 };
 
 export function getNetwork(chainId?: number) {

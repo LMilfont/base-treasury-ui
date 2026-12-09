@@ -5,7 +5,7 @@
 It provides:
 
 - **Network & wallet health header** — polls `/actuator/health` and `/balance` to show network name, chain ID, RPC endpoint, latest block, signer address, and formatted ETH + USDC balances.
-- **Single & batch USDC payout console** — send one transfer (`POST /transfer`) or a guarded batch (`POST /transfer/batch`), with a paste-CSV helper, per-item results, and clickable transaction links on the correct explorer (BaseScan / Etherlink Explorer / Snowtrace).
+- **Single & batch USDC payout console** — send one transfer (`POST /transfer`) or a guarded batch (`POST /transfer/batch`), with a paste-CSV helper, per-item results, and clickable transaction links on the correct explorer (BaseScan / Etherlink Explorer / Snowtrace / CeloScan).
 - **Read-only mode handling** — when the backend has no wallet private key configured, the UI surfaces a clear informational banner and keeps balance lookups available.
 - **Zero-CORS local dev** — Vite proxies `/api/*` to `http://localhost:8080`, so no CORS changes are needed in the Java backend.
 
@@ -19,6 +19,9 @@ The UI recognizes the chain IDs exposed by the starter and maps them to the righ
 | 84532 | Base Sepolia | [BaseScan Sepolia](https://sepolia.basescan.org) |
 | 42793 | Etherlink Mainnet | [Etherlink Explorer](https://explorer.etherlink.com) |
 | 43114 | Avalanche C-Chain | [Snowtrace](https://snowtrace.io) |
+| 42220 | Celo Mainnet | [CeloScan](https://celoscan.io) |
+| 11142220 | Celo Sepolia | [CeloScan Sepolia](https://sepolia.celoscan.io) |
+| 127823 | Etherlink Shadownet | [Etherlink Explorer](https://etherlink.com) |
 
 ## Prerequisites
 
