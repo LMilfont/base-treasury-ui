@@ -22,10 +22,10 @@ The UI recognizes the chain IDs exposed by the starter and maps them to the righ
 | 8453 | Base Mainnet | [BaseScan](https://basescan.org) |
 | 84532 | Base Sepolia | [BaseScan Sepolia](https://sepolia.basescan.org) |
 | 42793 | Etherlink Mainnet | [Etherlink Explorer](https://explorer.etherlink.com) |
-| 43114 | Avalanche C-Chain | [Snowtrace](https://snowtrace.io) |
+| 127823 | Etherlink Shadownet | [Etherlink Explorer](https://etherlink.com) |
 | 42220 | Celo Mainnet | [CeloScan](https://celoscan.io) |
 | 11142220 | Celo Sepolia | [CeloScan Sepolia](https://sepolia.celoscan.io) |
-| 127823 | Etherlink Shadownet | [Etherlink Explorer](https://etherlink.com) |
+| 43114 | Avalanche C-Chain | [Snowtrace](https://snowtrace.io) |
 
 ## Prerequisites
 
