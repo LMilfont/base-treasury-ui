@@ -8,6 +8,15 @@ import type {
   TransferResponse,
 } from './types';
 
+// In production (e.g. Vercel) point this at the deployed API via VITE_API_BASE_URL.
+// Locally it falls back to /api, which the Vite dev server proxies to http://localhost:8080.
+const API_BASE_URL =
+  (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '') || '/api';
+
+function apiUrl(path: string): string {
+  return `${API_BASE_URL}${path}`;
+}
+
 export class ApiRequestError extends Error {
   status: number;
   body: ApiError | null;
@@ -48,7 +57,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export async function getHealth(): Promise<ActuatorHealth> {
   // Actuator may return 503 when status is DOWN, but the body still contains useful details.
-  const res = await fetch('/api/actuator/health', {
+  const res = await fetch(apiUrl('/actuator/health'), {
     headers: { Accept: 'application/json' },
   });
   const text = await res.text();
@@ -66,18 +75,18 @@ export async function getHealth(): Promise<ActuatorHealth> {
 
 export function getBalance(address?: string): Promise<BalanceResponse> {
   const q = address && address.trim() ? `?address=${encodeURIComponent(address.trim())}` : '';
-  return request<BalanceResponse>(`/api/balance${q}`);
+  return request<BalanceResponse>(apiUrl(`/balance${q}`));
 }
 
 export function postTransfer(payload: TransferRequest): Promise<TransferResponse> {
-  return request<TransferResponse>('/api/transfer', {
+  return request<TransferResponse>(apiUrl('/transfer'), {
     method: 'POST',
     body: JSON.stringify(payload),
   });
 }
 
 export function postBatchTransfer(payload: BatchTransferRequest): Promise<BatchTransferResponse> {
-  return request<BatchTransferResponse>('/api/transfer/batch', {
+  return request<BatchTransferResponse>(apiUrl('/transfer/batch'), {
     method: 'POST',
     body: JSON.stringify(payload),
   });
