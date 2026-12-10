@@ -2,6 +2,8 @@
 
 **Enterprise USDC Treasury & Batch Payouts UI** — a clean, modern React 19 + TypeScript + Vite + Tailwind CSS v4 dashboard that connects directly to the REST API exposed by [`evm-spring-boot-sample`](https://github.com/LMilfont/base-spring-boot-starter) (from the `base-spring-boot-starter` project).
 
+> **Live Public Demo (Etherlink Shadownet):** [https://base-treasury-ui.vercel.app/](https://base-treasury-ui.vercel.app/) *(Note: the free-tier backend on Render may take ~30 seconds to wake up on the very first request).*
+
 ![Live treasury dashboard showing network health, wallet balances, and payout console](docs/images/etherlink-dashboard.png)
 
 ![Batch USDC payout results with per-recipient transaction links](docs/images/etherlink-batch-result.png)
@@ -138,4 +140,5 @@ vite.config.ts            # /api -> http://localhost:8080 proxy (rewrite /api ->
 ## Notes
 
 - The UI is intentionally backend-driven: it does not hold private keys and does not sign transactions in the browser.
+- The **live demo** runs against a public backend with a per-transfer safety cap (`APP_DEMO_MAX_TRANSFER_AMOUNT`), so anyone can test real testnet payouts safely without risking more than the configured limit per transfer.
 - For production deployments, place the UI behind the same origin/reverse proxy as the API (or configure an equivalent `/api` rewrite) and secure the backend endpoints appropriately.
