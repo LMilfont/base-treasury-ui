@@ -81,14 +81,19 @@ export function getBalance(address: string | undefined, chainId: number): Promis
   return request<BalanceResponse>(apiUrl(`/balance?${params.toString()}`));
 }
 
-export function postTransfer(payload: TransferRequest): Promise<TransferResponse> {
+export function postTransfer(to: string, amount: number | string, chainId: number): Promise<TransferResponse> {
+  const payload: TransferRequest = { to, amount, chainId };
   return request<TransferResponse>(apiUrl('/transfer'), {
     method: 'POST',
     body: JSON.stringify(payload),
   });
 }
 
-export function postBatchTransfer(payload: BatchTransferRequest): Promise<BatchTransferResponse> {
+export function postBatchTransfer(
+  transfers: BatchTransferRequest['transfers'],
+  chainId: number,
+): Promise<BatchTransferResponse> {
+  const payload: BatchTransferRequest = { transfers, chainId };
   return request<BatchTransferResponse>(apiUrl('/transfer/batch'), {
     method: 'POST',
     body: JSON.stringify(payload),

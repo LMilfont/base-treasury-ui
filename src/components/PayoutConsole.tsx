@@ -138,15 +138,12 @@ export function PayoutConsole({ chainId, readOnly, onReadOnlyDetected, onTransfe
     try {
       if (rows.length === 1) {
         const r = rows[0];
-        const payload = { to: r.to.trim(), amount: r.amount.trim(), chainId };
-        const response = await postTransfer(payload);
+        const payload = { to: r.to.trim(), amount: r.amount.trim() };
+        const response = await postTransfer(payload.to, payload.amount, chainId);
         setResult({ kind: 'single', to: payload.to, amount: payload.amount, response });
       } else {
-        const payload = {
-          transfers: rows.map((r) => ({ to: r.to.trim(), amount: r.amount.trim() })),
-          chainId,
-        };
-        const response = await postBatchTransfer(payload);
+        const transfers = rows.map((r) => ({ to: r.to.trim(), amount: r.amount.trim() }));
+        const response = await postBatchTransfer(transfers, chainId);
         setResult({ kind: 'batch', results: response.results });
       }
       onTransferSuccess();
