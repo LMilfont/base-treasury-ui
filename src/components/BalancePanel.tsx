@@ -7,7 +7,7 @@ interface BalancePanelProps {
   signerBalance: BalanceResponse | null;
   signerBalanceError: string | null;
   signerBalanceLoading: boolean;
-  chainId?: number;
+  chainId: number;
   readOnly: boolean;
   onRefresh: () => void;
 }

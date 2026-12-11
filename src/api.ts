@@ -73,12 +73,12 @@ export async function getHealth(): Promise<ActuatorHealth> {
   }
 }
 
-export function getBalance(address?: string, chainId?: number): Promise<BalanceResponse> {
+export function getBalance(address: string | undefined, chainId: number): Promise<BalanceResponse> {
   const params = new URLSearchParams();
   if (address && address.trim()) params.set('address', address.trim());
-  if (chainId != null) params.set('chainId', String(chainId));
-  const q = params.toString();
-  return request<BalanceResponse>(apiUrl(`/balance${q ? `?${q}` : ''}`));
+  // Always scope balance reads to the chain selected in the header.
+  params.set('chainId', String(chainId));
+  return request<BalanceResponse>(apiUrl(`/balance?${params.toString()}`));
 }
 
 export function postTransfer(payload: TransferRequest): Promise<TransferResponse> {

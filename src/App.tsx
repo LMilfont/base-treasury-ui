@@ -55,11 +55,21 @@ export function App() {
     if (!silent) setLoading(false);
   }, [chainId]);
 
+  // Drop stale balances immediately when switching networks so the panel never
+  // shows one chain's treasury while the header has already moved to another.
+  const handleChainChange = useCallback((nextChainId: number) => {
+    setBalance(null);
+    setBalanceError(null);
+    setLoading(true);
+    setChainId(nextChainId);
+  }, []);
+
   useEffect(() => {
+    // Re-runs whenever the selected chain changes (via refresh) and on manual refresh.
     void refresh(false);
     const id = window.setInterval(() => void refresh(true), POLL_MS);
     return () => window.clearInterval(id);
-  }, [refresh]);
+  }, [refresh, chainId]);
 
   return (
     <div className="min-h-screen bg-[#f5f7fb] text-slate-900">
@@ -68,7 +78,7 @@ export function App() {
         healthError={healthError}
         evm={evm}
         chainId={chainId}
-        onChainChange={setChainId}
+        onChainChange={handleChainChange}
         loading={loading}
         onRefresh={() => void refresh(false)}
       />
