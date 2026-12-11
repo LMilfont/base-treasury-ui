@@ -11,6 +11,8 @@ export interface BalanceResponse {
 export interface TransferRequest {
   to: string;
   amount: number | string;
+  /** Chain the payout should execute on. */
+  chainId: number;
 }
 
 /** Matches EvmSampleController.TransferResponse */
@@ -22,7 +24,9 @@ export interface TransferResponse {
 
 /** Matches EvmSampleController.BatchTransferRequest */
 export interface BatchTransferRequest {
-  transfers: TransferRequest[];
+  transfers: Array<Pick<TransferRequest, 'to' | 'amount'>>;
+  /** Chain the payouts should execute on. */
+  chainId: number;
 }
 
 /** Matches EvmSampleController.BatchTransferResultResponse */

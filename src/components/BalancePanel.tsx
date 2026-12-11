@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { BalanceResponse } from '../types';
 import { getBalance } from '../api';
-import { formatAmount, isValidAddress, shortHash, addressExplorerUrl } from '../utils';
+import { formatAmount, getNetwork, isValidAddress, shortHash, addressExplorerUrl } from '../utils';
 
 interface BalancePanelProps {
   signerBalance: BalanceResponse | null;
@@ -25,6 +25,15 @@ export function BalancePanel({
   const [lookupError, setLookupError] = useState<string | null>(null);
   const [lookupLoading, setLookupLoading] = useState(false);
 
+  const network = getNetwork(chainId);
+  const nativeCurrency = network?.nativeCurrency || 'ETH';
+
+  // Clear stale lookup results when the selected network changes.
+  useEffect(() => {
+    setLookupResult(null);
+    setLookupError(null);
+  }, [chainId]);
+
   async function handleLookup(e: React.FormEvent) {
     e.preventDefault();
     const addr = lookupAddress.trim();
@@ -36,7 +45,7 @@ export function BalancePanel({
     setLookupLoading(true);
     setLookupError(null);
     try {
-      const res = await getBalance(addr);
+      const res = await getBalance(addr, chainId);
       setLookupResult(res);
     } catch (err) {
       setLookupResult(null);
@@ -52,7 +61,7 @@ export function BalancePanel({
         <div>
           <h2 className="text-base font-semibold text-slate-900">Treasury Balance</h2>
           <p className="mt-0.5 text-sm text-slate-500">
-            Native ETH and USDC balances for the configured signer.
+            Native {nativeCurrency} and USDC balances for the configured signer.
           </p>
         </div>
         <button
@@ -95,7 +104,7 @@ export function BalancePanel({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-[#eef2f6] bg-[#fbfcfe] p-4">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Native Balance (ETH)</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Native Balance ({nativeCurrency})</p>
                 <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">GAS</span>
               </div>
               <p className="mt-3 font-mono text-2xl font-medium tracking-tight text-slate-900">
@@ -136,6 +145,20 @@ export function BalancePanel({
                   'Available for payouts'
                 )}
               </p>
+              {network?.usdcAddress && (
+                <p className="mt-1 truncate text-xs text-slate-500">
+                  Contract{' '}
+                  <a
+                    href={addressExplorerUrl(chainId, network.usdcAddress) ?? undefined}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono text-[#0052ff] hover:underline"
+                    title={network.usdcAddress}
+                  >
+                    {shortHash(network.usdcAddress)}
+                  </a>
+                </p>
+              )}
             </div>
           </div>
         )}
@@ -190,7 +213,7 @@ export function BalancePanel({
               </div>
               <div className="mt-3 grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-[11px] uppercase tracking-wider text-slate-400">Native (ETH)</p>
+                  <p className="text-[11px] uppercase tracking-wider text-slate-400">Native ({nativeCurrency})</p>
                   <p className="mt-1 font-mono text-lg text-slate-900">{formatAmount(lookupResult.nativeBalance)}</p>
                 </div>
                 <div>

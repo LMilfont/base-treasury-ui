@@ -73,9 +73,12 @@ export async function getHealth(): Promise<ActuatorHealth> {
   }
 }
 
-export function getBalance(address?: string): Promise<BalanceResponse> {
-  const q = address && address.trim() ? `?address=${encodeURIComponent(address.trim())}` : '';
-  return request<BalanceResponse>(apiUrl(`/balance${q}`));
+export function getBalance(address?: string, chainId?: number): Promise<BalanceResponse> {
+  const params = new URLSearchParams();
+  if (address && address.trim()) params.set('address', address.trim());
+  if (chainId != null) params.set('chainId', String(chainId));
+  const q = params.toString();
+  return request<BalanceResponse>(apiUrl(`/balance${q ? `?${q}` : ''}`));
 }
 
 export function postTransfer(payload: TransferRequest): Promise<TransferResponse> {

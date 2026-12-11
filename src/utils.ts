@@ -1,18 +1,65 @@
 import type { ActuatorHealth, EvmHealthDetails } from './types';
 
-export const NETWORKS: Record<number, { name: string; explorer: string; explorerName: string; color: string }> = {
-  8453: { name: 'Base Mainnet', explorer: 'https://basescan.org', explorerName: 'BaseScan', color: '#0052FF' },
-  84532: { name: 'Base Sepolia', explorer: 'https://sepolia.basescan.org', explorerName: 'BaseScan', color: '#5B8DEF' },
-  42793: { name: 'Etherlink Mainnet', explorer: 'https://explorer.etherlink.com', explorerName: 'Etherlink Explorer', color: '#2DD4A8' },
-  43114: { name: 'Avalanche C-Chain', explorer: 'https://snowtrace.io', explorerName: 'Snowtrace', color: '#E84142' },
-  42220: { name: 'Celo Mainnet', explorer: 'https://celoscan.io', explorerName: 'CeloScan', color: '#35D07F' },
-  11142220: { name: 'Celo Sepolia', explorer: 'https://sepolia.celoscan.io', explorerName: 'CeloScan', color: '#7AE0A8' },
-  127823: { name: 'Etherlink Shadownet', explorer: 'https://etherlink.com', explorerName: 'Etherlink Explorer', color: '#A7F3D0' },
-};
+export interface NetworkPreset {
+  chainId: number;
+  name: string;
+  nativeCurrency: string;
+  usdcAddress: string;
+  explorer: string;
+  explorerName: string;
+  color: string;
+}
 
-export function getNetwork(chainId?: number) {
+/** Selectable networks shown in the header dropdown. */
+export const NETWORK_PRESETS: NetworkPreset[] = [
+  {
+    chainId: 127823,
+    name: 'Etherlink Shadownet',
+    nativeCurrency: 'XTZ',
+    usdcAddress: '0x5c1477b40b4a2B00feC4da7758173A68B3A0eda8',
+    explorer: 'https://etherlink.com',
+    explorerName: 'Etherlink Explorer',
+    color: '#A7F3D0',
+  },
+  {
+    chainId: 84532,
+    name: 'Base Sepolia',
+    nativeCurrency: 'ETH',
+    usdcAddress: '0x036CbD53842c5426634e7929541eC2318f3dCF7e',
+    explorer: 'https://basescan.org',
+    explorerName: 'BaseScan',
+    color: '#5B8DEF',
+  },
+  {
+    chainId: 11142220,
+    name: 'Celo Sepolia',
+    nativeCurrency: 'CELO',
+    usdcAddress: '0x01C5C0122039549AD1493B8220cABEdD739BC44E',
+    explorer: 'https://blockscout.com',
+    explorerName: 'Blockscout',
+    color: '#7AE0A8',
+  },
+];
+
+export const DEFAULT_CHAIN_ID = 127823;
+
+export const NETWORKS: Record<number, NetworkPreset> = Object.fromEntries(
+  NETWORK_PRESETS.map((preset) => [preset.chainId, preset]),
+);
+
+export function getNetwork(chainId?: number): NetworkPreset | null {
   if (chainId == null) return null;
-  return NETWORKS[chainId] ?? { name: `Chain ${chainId}`, explorer: '', explorerName: 'Explorer', color: '#6B7280' };
+  return (
+    NETWORKS[chainId] ?? {
+      chainId,
+      name: `Chain ${chainId}`,
+      nativeCurrency: '',
+      usdcAddress: '',
+      explorer: '',
+      explorerName: 'Explorer',
+      color: '#6B7280',
+    }
+  );
 }
 
 export function txExplorerUrl(chainId: number | undefined, hash: string): string | null {

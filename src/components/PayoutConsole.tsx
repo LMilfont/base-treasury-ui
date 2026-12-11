@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { postBatchTransfer, postTransfer, ApiRequestError } from '../api';
 import type { BatchTransferResultResponse, TransferResponse } from '../types';
-import { isValidAddress, isValidAmount, parseCsv, txExplorerUrl, shortHash, formatAmount } from '../utils';
+import { getNetwork, isValidAddress, isValidAmount, parseCsv, txExplorerUrl, shortHash, formatAmount } from '../utils';
 
 interface PayoutRow {
   id: string;
@@ -24,7 +24,7 @@ interface BatchResult {
 type PayoutResult = SingleResult | BatchResult;
 
 interface PayoutConsoleProps {
-  chainId?: number;
+  chainId: number;
   readOnly: boolean;
   onReadOnlyDetected: () => void;
   onTransferSuccess: () => void;
@@ -138,12 +138,13 @@ export function PayoutConsole({ chainId, readOnly, onReadOnlyDetected, onTransfe
     try {
       if (rows.length === 1) {
         const r = rows[0];
-        const payload = { to: r.to.trim(), amount: r.amount.trim() };
+        const payload = { to: r.to.trim(), amount: r.amount.trim(), chainId };
         const response = await postTransfer(payload);
         setResult({ kind: 'single', to: payload.to, amount: payload.amount, response });
       } else {
         const payload = {
           transfers: rows.map((r) => ({ to: r.to.trim(), amount: r.amount.trim() })),
+          chainId,
         };
         const response = await postBatchTransfer(payload);
         setResult({ kind: 'batch', results: response.results });
@@ -162,7 +163,8 @@ export function PayoutConsole({ chainId, readOnly, onReadOnlyDetected, onTransfe
     }
   }
 
-  const explorerName = chainId === 42793 ? 'Etherlink Explorer' : chainId === 43114 ? 'Snowtrace' : 'BaseScan';
+  const network = getNetwork(chainId);
+  const explorerName = network?.explorerName ?? 'Explorer';
 
   return (
     <section className="rounded-2xl border border-[#e6eaf2] bg-white shadow-sm">
@@ -173,9 +175,12 @@ export function PayoutConsole({ chainId, readOnly, onReadOnlyDetected, onTransfe
             <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
               {rows.length === 1 ? 'Single transfer' : `Batch · ${rows.length} recipients`}
             </span>
+            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-[#0052ff] ring-1 ring-inset ring-blue-100">
+              {network?.name ?? `Chain ${chainId}`} · {chainId}
+            </span>
           </div>
           <p className="mt-0.5 text-sm text-slate-500">
-            Send a single payout or a guarded batch. Each transaction carries the configured ERC-8021 builder code.
+            Send a single payout or a guarded batch on the selected network. Each transaction carries the configured ERC-8021 builder code.
           </p>
         </div>
         <div className="flex items-center gap-2">

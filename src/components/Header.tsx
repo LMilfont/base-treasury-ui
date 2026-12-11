@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
 import type { ActuatorHealth, EvmHealthDetails } from '../types';
-import { getNetwork, shortHash, addressExplorerUrl } from '../utils';
+import { NETWORK_PRESETS, getNetwork, shortHash, addressExplorerUrl } from '../utils';
 
 interface HeaderProps {
   health: ActuatorHealth | null;
   healthError: string | null;
   evm: EvmHealthDetails | null;
+  chainId: number;
+  onChainChange: (chainId: number) => void;
   loading: boolean;
   onRefresh: () => void;
 }
@@ -51,10 +53,9 @@ function InfoItem({ label, value, mono, href }: { label: string; value: ReactNod
   );
 }
 
-export function Header({ health, healthError, evm, loading, onRefresh }: HeaderProps) {
-  const chainId = evm?.chainId;
+export function Header({ health, healthError, evm, chainId, onChainChange, loading, onRefresh }: HeaderProps) {
   const net = getNetwork(chainId);
-  const networkLabel = evm?.network || net?.name || 'Unknown network';
+  const networkLabel = net?.name ?? 'Unknown network';
   const signer = evm?.signerAddress;
   const rpcUrl = evm?.rpcUrl;
   const latestBlock = evm?.latestBlock;
@@ -95,10 +96,40 @@ export function Header({ health, healthError, evm, loading, onRefresh }: HeaderP
             </div>
           </div>
 
-          <div className="flex items-center gap-3 self-start">
+          <div className="flex flex-wrap items-center gap-3 self-start">
             {healthError && !health && (
               <span className="text-xs text-amber-700">Health unavailable</span>
             )}
+            <div className="flex items-center gap-2">
+              <label htmlFor="network-select" className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                Network
+              </label>
+              <div className="relative">
+                <select
+                  id="network-select"
+                  value={chainId}
+                  onChange={(e) => onChainChange(Number(e.target.value))}
+                  className="appearance-none rounded-lg border border-slate-200 bg-white py-2 pl-3 pr-9 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#0052ff]/20"
+                  title="Select the network used for balances, payouts, and explorer links"
+                >
+                  {NETWORK_PRESETS.map((preset) => (
+                    <option key={preset.chainId} value={preset.chainId}>
+                      {preset.name} · {preset.chainId}
+                    </option>
+                  ))}
+                </select>
+                <svg
+                  className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  aria-hidden="true"
+                >
+                  <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+            </div>
             <button
               type="button"
               onClick={onRefresh}
@@ -121,25 +152,36 @@ export function Header({ health, healthError, evm, loading, onRefresh }: HeaderP
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-px border-t border-[#e6eaf2] bg-[#e6eaf2] sm:grid-cols-2 lg:grid-cols-4">
-          <div className="bg-white py-4 pr-4 lg:pr-6">
-            <InfoItem label="Network" value={chainId != null ? `${net?.name ?? networkLabel}` : networkLabel} />
+        <div className="grid grid-cols-1 gap-px border-t border-[#e6eaf2] bg-[#e6eaf2] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          <div className="bg-white py-4 pr-4 xl:pr-5">
+            <InfoItem label="Network" value={networkLabel} />
           </div>
-          <div className="bg-white py-4 sm:px-4 lg:px-6">
+          <div className="bg-white py-4 sm:px-4 xl:px-5">
+            <InfoItem label="Native Currency" value={net?.nativeCurrency || '—'} />
+          </div>
+          <div className="bg-white py-4 sm:pr-4 xl:px-5">
+            <InfoItem
+              label="USDC Contract"
+              value={net?.usdcAddress || '—'}
+              mono={!!net?.usdcAddress}
+              href={net?.usdcAddress ? addressExplorerUrl(chainId, net.usdcAddress) ?? undefined : undefined}
+            />
+          </div>
+          <div className="bg-white py-4 sm:px-4 xl:px-5">
             <InfoItem
               label="RPC Endpoint"
               value={rpcUrl || '—'}
               mono
             />
           </div>
-          <div className="bg-white py-4 sm:pr-4 lg:px-6">
+          <div className="bg-white py-4 sm:pr-4 xl:px-5">
             <InfoItem
               label="Latest Block"
               value={latestBlock != null ? Number(latestBlock).toLocaleString('en-US') : '—'}
               mono
             />
           </div>
-          <div className="bg-white py-4 sm:px-4 lg:pl-6">
+          <div className="bg-white py-4 sm:px-4 xl:pl-5 xl:pr-0">
             <InfoItem
               label="Signer Address"
               value={signer ? shortHash(signer, 6) : 'Not configured (read-only)'}

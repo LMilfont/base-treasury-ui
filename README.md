@@ -10,24 +10,22 @@
 
 It provides:
 
-- **Network & wallet health header** — polls `/actuator/health` and `/balance` to show network name, chain ID, RPC endpoint, latest block, signer address, and formatted ETH + USDC balances.
+- **Network selector & wallet health header** — switch between Etherlink Shadownet, Base Sepolia, and Celo Sepolia from the header. The selected chain drives the chain ID badge, native currency, USDC contract address, balances, payouts, and explorer links.
 - **Single & batch USDC payout console** — send one transfer (`POST /transfer`) or a guarded batch (`POST /transfer/batch`), with a paste-CSV helper, per-item results, and clickable transaction links on the correct explorer (BaseScan / Etherlink Explorer / Snowtrace / CeloScan).
 - **Read-only mode handling** — when the backend has no wallet private key configured, the UI surfaces a clear informational banner and keeps balance lookups available.
 - **Zero-CORS local dev** — Vite proxies `/api/*` to `http://localhost:8080`, so no CORS changes are needed in the Java backend.
 
 ## Supported networks
 
-The UI recognizes the chain IDs exposed by the starter and maps them to the right explorer:
+The header dropdown contains these network presets (Etherlink Shadownet is selected by default):
 
-| Chain ID | Network | Explorer |
-|---:|---|---|
-| 8453 | Base Mainnet | [BaseScan](https://basescan.org) |
-| 84532 | Base Sepolia | [BaseScan Sepolia](https://sepolia.basescan.org) |
-| 42793 | Etherlink Mainnet | [Etherlink Explorer](https://explorer.etherlink.com) |
-| 127823 | Etherlink Shadownet | [Etherlink Explorer](https://etherlink.com) |
-| 42220 | Celo Mainnet | [CeloScan](https://celoscan.io) |
-| 11142220 | Celo Sepolia | [CeloScan Sepolia](https://sepolia.celoscan.io) |
-| 43114 | Avalanche C-Chain | [Snowtrace](https://snowtrace.io) |
+| Chain ID | Network | Native | USDC contract | Explorer |
+|---:|---|---|---|---|
+| 127823 | Etherlink Shadownet | XTZ | `0x5c1477b40b4a2B00feC4da7758173A68B3A0eda8` | [Etherlink Explorer](https://etherlink.com) |
+| 84532 | Base Sepolia | ETH | `0x036CbD53842c5426634e7929541eC2318f3dCF7e` | [BaseScan](https://basescan.org) |
+| 11142220 | Celo Sepolia | CELO | `0x01C5C0122039549AD1493B8220cABEdD739BC44E` | [Blockscout](https://blockscout.com) |
+
+The selected `chainId` is sent to the backend with every balance query and payout request.
 
 ## Prerequisites
 
@@ -58,10 +56,10 @@ The sample starts on **http://localhost:8080** by default (configurable via `SER
 Useful backend endpoints (as consumed by this UI):
 
 - `GET /actuator/health` — Spring Actuator health (includes EVM details: `network`, `chainId`, `latestBlock`, `rpcUrl`, `rpcEndpoints`, `signerAddress`)
-- `GET /balance` — native + USDC balance for the configured signer
-- `GET /balance?address=0x...` — balance lookup for any address (works in read-only mode)
-- `POST /transfer` — single USDC transfer
-- `POST /transfer/batch` — guarded batch USDC transfer
+- `GET /balance?chainId=127823` — native + USDC balance for the configured signer
+- `GET /balance?address=0x...&chainId=127823` — balance lookup for any address (works in read-only mode)
+- `POST /transfer` — single USDC transfer (`{ to, amount, chainId }`)
+- `POST /transfer/batch` — guarded batch USDC transfer (`{ transfers, chainId }`)
 
 ## 2) Run the frontend
 
@@ -86,9 +84,9 @@ No CORS configuration is required in the Java repository.
 The TypeScript interfaces in [`src/types.ts`](./src/types.ts) match the sample controller DTOs exactly:
 
 - `BalanceResponse` → `{ address, network, chainId, nativeBalance, usdcBalance }`
-- `TransferRequest` → `{ to, amount }`
+- `TransferRequest` → `{ to, amount, chainId }`
 - `TransferResponse` → `{ transactionHash, blockNumber, status }`
-- `BatchTransferRequest` → `{ transfers: TransferRequest[] }`
+- `BatchTransferRequest` → `{ transfers: Array<{ to, amount }>, chainId }`
 - `BatchTransferResponse` → `{ results: BatchTransferResultResponse[] }`
 - `BatchTransferResultResponse` → `{ to, amount, transactionHash, blockNumber, status, success, error }`
 
@@ -109,7 +107,7 @@ If the backend is started without `WEB3_EVM_WALLET_PRIVATE_KEY` (and no `EvmTran
 
 - Add rows manually or use **Paste CSV**.
 - CSV format: one recipient per line, `address,amount` (comma, semicolon, or tab separated). Lines starting with `#` are ignored.
-- A single row submits to `POST /api/transfer`; multiple rows submit to `POST /api/transfer/batch`.
+- A single row submits to `POST /api/transfer`; multiple rows submit to `POST /api/transfer/batch`. Both payloads include the `chainId` selected in the header.
 - The backend enforces `web3.evm.max-batch-size` (default 50) and the gas-fee circuit breaker (`web3.evm.max-batch-gas-fee-eth`, default 0.01 ETH). Failures are surfaced in the UI error banner.
 
 ## Build
@@ -129,7 +127,7 @@ src/
   utils.ts                # formatting, explorers, CSV parsing, health extraction
   App.tsx                 # polling + layout
   components/
-    Header.tsx            # network/health header
+    Header.tsx            # network selector + health header
     BalancePanel.tsx      # signer balance + address lookup
     PayoutConsole.tsx     # single/batch payout form + results
   index.css               # Tailwind v4 theme + base styles

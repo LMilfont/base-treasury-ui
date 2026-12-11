@@ -4,7 +4,7 @@ import { BalancePanel } from './components/BalancePanel';
 import { PayoutConsole } from './components/PayoutConsole';
 import { getBalance, getHealth, ApiRequestError } from './api';
 import type { ActuatorHealth, BalanceResponse } from './types';
-import { extractEvmDetails, getNetwork } from './utils';
+import { DEFAULT_CHAIN_ID, extractEvmDetails, getNetwork } from './utils';
 
 const POLL_MS = 15000;
 
@@ -15,16 +15,16 @@ export function App() {
   const [balanceError, setBalanceError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [readOnly, setReadOnly] = useState(false);
+  // The network selected in the header drives balances, payouts, and explorer links.
+  const [chainId, setChainId] = useState<number>(DEFAULT_CHAIN_ID);
 
   const evm = useMemo(() => extractEvmDetails(health), [health]);
 
-  // Prefer chainId from balance (authoritative for the configured network) then health.
-  const chainId = balance?.chainId ?? evm?.chainId;
   const network = getNetwork(chainId);
 
   const refresh = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
-    const [healthRes, balanceRes] = await Promise.allSettled([getHealth(), getBalance()]);
+    const [healthRes, balanceRes] = await Promise.allSettled([getHealth(), getBalance(undefined, chainId)]);
 
     if (healthRes.status === 'fulfilled') {
       setHealth(healthRes.value);
@@ -53,7 +53,7 @@ export function App() {
     }
 
     if (!silent) setLoading(false);
-  }, []);
+  }, [chainId]);
 
   useEffect(() => {
     void refresh(false);
@@ -67,6 +67,8 @@ export function App() {
         health={health}
         healthError={healthError}
         evm={evm}
+        chainId={chainId}
+        onChainChange={setChainId}
         loading={loading}
         onRefresh={() => void refresh(false)}
       />
@@ -119,7 +121,11 @@ export function App() {
                 </li>
                 <li className="flex gap-2">
                   <span className="mt-1 h-1 w-1 flex-none rounded-full bg-[#0052ff]" />
-                  <span>Explorer links open the correct network explorer (BaseScan, Etherlink Explorer, or Snowtrace).</span>
+                  <span>Use the network selector in the header to switch between Etherlink Shadownet, Base Sepolia, and Celo Sepolia.</span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="mt-1 h-1 w-1 flex-none rounded-full bg-[#0052ff]" />
+                  <span>Explorer links open the correct network explorer (Etherlink Explorer, BaseScan, or Blockscout) for the selected chain.</span>
                 </li>
               </ul>
             </div>
