@@ -21,9 +21,9 @@ The header dropdown contains these network presets (Etherlink Shadownet is selec
 
 | Chain ID | Network | Native | USDC contract | Explorer |
 |---:|---|---|---|---|
-| 127823 | Etherlink Shadownet | XTZ | `0x5c1477b40b4a2B00feC4da7758173A68B3A0eda8` | [Etherlink Explorer](https://etherlink.com) |
-| 84532 | Base Sepolia | ETH | `0x036CbD53842c5426634e7929541eC2318f3dCF7e` | [BaseScan](https://basescan.org) |
-| 11142220 | Celo Sepolia | CELO | `0x01C5C0122039549AD1493B8220cABEdD739BC44E` | [Blockscout](https://blockscout.com) |
+| 127823 | Etherlink Shadownet | XTZ | `0x5c1477b40b4a2B00feC4da7758173A68B3A0eda8` | [Etherlink Shadownet Explorer](https://shadownet.explorer.etherlink.com) |
+| 84532 | Base Sepolia | ETH | `0x036CbD53842c5426634e7929541eC2318f3dCF7e` | [BaseScan Sepolia](https://sepolia.basescan.org) |
+| 11142220 | Celo Sepolia | CELO | `0x01C5C0122039549AD1493B8220cABEdD739BC44E` | [Celo Sepolia Blockscout](https://celo-sepolia.blockscout.com) |
 
 The selected `chainId` is sent to the backend with every balance query and payout request.
 

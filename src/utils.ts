@@ -5,7 +5,7 @@ export interface NetworkPreset {
   name: string;
   nativeCurrency: string;
   usdcAddress: string;
-  explorer: string;
+  explorerBaseUrl: string;
   explorerName: string;
   color: string;
 }
@@ -17,7 +17,7 @@ export const NETWORK_PRESETS: NetworkPreset[] = [
     name: 'Etherlink Shadownet',
     nativeCurrency: 'XTZ',
     usdcAddress: '0x5c1477b40b4a2B00feC4da7758173A68B3A0eda8',
-    explorer: 'https://etherlink.com',
+    explorerBaseUrl: 'https://shadownet.explorer.etherlink.com',
     explorerName: 'Etherlink Explorer',
     color: '#A7F3D0',
   },
@@ -26,7 +26,7 @@ export const NETWORK_PRESETS: NetworkPreset[] = [
     name: 'Base Sepolia',
     nativeCurrency: 'ETH',
     usdcAddress: '0x036CbD53842c5426634e7929541eC2318f3dCF7e',
-    explorer: 'https://basescan.org',
+    explorerBaseUrl: 'https://sepolia.basescan.org',
     explorerName: 'BaseScan',
     color: '#5B8DEF',
   },
@@ -35,7 +35,7 @@ export const NETWORK_PRESETS: NetworkPreset[] = [
     name: 'Celo Sepolia',
     nativeCurrency: 'CELO',
     usdcAddress: '0x01C5C0122039549AD1493B8220cABEdD739BC44E',
-    explorer: 'https://blockscout.com',
+    explorerBaseUrl: 'https://celo-sepolia.blockscout.com',
     explorerName: 'Blockscout',
     color: '#7AE0A8',
   },
@@ -55,7 +55,7 @@ export function getNetwork(chainId?: number): NetworkPreset | null {
       name: `Chain ${chainId}`,
       nativeCurrency: '',
       usdcAddress: '',
-      explorer: '',
+      explorerBaseUrl: '',
       explorerName: 'Explorer',
       color: '#6B7280',
     }
@@ -64,14 +64,14 @@ export function getNetwork(chainId?: number): NetworkPreset | null {
 
 export function txExplorerUrl(chainId: number | undefined, hash: string): string | null {
   const net = getNetwork(chainId);
-  if (!net || !net.explorer) return null;
-  return `${net.explorer}/tx/${hash}`;
+  if (!net || !net.explorerBaseUrl) return null;
+  return `${net.explorerBaseUrl}/tx/${hash}`;
 }
 
 export function addressExplorerUrl(chainId: number | undefined, address: string): string | null {
   const net = getNetwork(chainId);
-  if (!net || !net.explorer) return null;
-  return `${net.explorer}/address/${address}`;
+  if (!net || !net.explorerBaseUrl) return null;
+  return `${net.explorerBaseUrl}/address/${address}`;
 }
 
 export function shortHash(value: string, chars = 6): string {
